@@ -16,6 +16,7 @@ RUN mkdir -p src && echo 'fn main() {}' > src/main.rs
 RUN cargo build --release --locked || true
 
 COPY . .
+RUN touch src/main.rs && rm -f target/release/deps/currency_service* target/release/currency-service
 RUN cargo build --release --locked
 
 FROM alpine:3.18

@@ -69,7 +69,7 @@ async fn find_rate_in_db(
     from: &str,
     to: &str,
 ) -> anyhow::Result<Option<RateResponse>> {
-    let row = sqlx::query!(
+    let rate: Option<f64> = sqlx::query_scalar(
         r#"
         SELECT r.rate
         FROM daily_currency_rates r
@@ -77,18 +77,18 @@ async fn find_rate_in_db(
         JOIN currencies tgt ON tgt.id = r.target_currency_id
         WHERE r.date = ? AND src.code = ? AND tgt.code = ?
         "#,
-        date,
-        from,
-        to
     )
+    .bind(date)
+    .bind(from)
+    .bind(to)
     .fetch_optional(pool)
     .await?;
 
-    Ok(row.map(|r| RateResponse {
+    Ok(rate.map(|r| RateResponse {
         date,
         from: from.to_string(),
         to: to.to_string(),
-        rate: r.rate,
+        rate: r,
     }))
 }
 
